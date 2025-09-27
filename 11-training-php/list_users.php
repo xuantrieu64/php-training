@@ -1,4 +1,12 @@
 <?php
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'domain' => 'http://localhost:8080',
+    'secure' => true,
+    'httponly' => true,
+    'samesite' => 'Lax'
+]);
 // Start the session
 session_start();
 
@@ -34,7 +42,7 @@ $users = $userModel->getUsers($params);
                 <br>
                 <?php
                 if (!empty($_SESSION['name'])) {
-                    echo "Xin chào, " . htmlspecialchars($_SESSION['name']);
+                    echo "Xin chào, " . htmlspecialchars($_SESSION['name'], ENT_QUOTES, 'UTF-8');
                 }
                 ?>
             </div>
@@ -53,13 +61,19 @@ $users = $userModel->getUsers($params);
                         <tr>
                             <th scope="row"><?php echo $user['id'] ?></th>
                             <td>
-                                <?php echo $user['name'] ?>
+                                <?php //echo $user['name'] 
+                                ?>
+                            <td><?php echo htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8'); ?></td>
                             </td>
                             <td>
-                                <?php echo $user['fullname'] ?>
+                                <?php //echo $user['fullname'] 
+                                ?>
+                            <td><?php echo htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8'); ?></td>
                             </td>
                             <td>
-                                <?php echo $user['type'] ?>
+                                <?php //echo $user['type'] 
+                                ?>
+                            <td><?php echo htmlspecialchars($user['type'], ENT_QUOTES, 'UTF-8'); ?></td>
                             </td>
                             <td>
                                 <a href="form_user.php?id=<?php echo $user['id'] ?>">
