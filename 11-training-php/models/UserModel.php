@@ -118,24 +118,50 @@ class UserModel extends BaseModel
      * @param array $params
      * @return array
      */
-    public function getUsers($params = [])
-    {
-        //Keyword
-        if (!empty($params['keyword'])) {
-            $sql = 'SELECT * FROM users WHERE name LIKE "%' . $params['keyword'] . '%"';
+    // public function getUsers($params = [])
+    // {
+    //     //Keyword
+    //     if (!empty($params['keyword'])) {
+    //         $sql = 'SELECT * FROM users WHERE name LIKE "%' . $params['keyword'] . '%"';
 
-            //Keep this line to use Sql Injection
-            //Don't change
-            //Example keyword: abcef%";TRUNCATE banks;##
-            $users = self::$_connection->multi_query($sql);
+    //         //Keep this line to use Sql Injection
+    //         //Don't change
+    //         //Example keyword: abcef%";TRUNCATE banks;##
+    //         $users = self::$_connection->multi_query($sql);
 
-            //Get data
-            $users = $this->query($sql);
-        } else {
-            $sql = 'SELECT * FROM users';
-            $users = $this->select($sql);
+    //         //Get data
+    //         $users = $this->query($sql);
+    //     } else {
+    //         $sql = 'SELECT * FROM users';
+    //         $users = $this->select($sql);
+    //     }
+
+    //     return $users;
+    // }
+
+    public function getUsers($params = []) {
+    if (!empty($params['keyword'])) {
+        $keyword = $params['keyword'];
+        $like = '%' . $keyword . '%';
+        $sql = 'SELECT * FROM users WHERE name LIKE ?';
+        $stmt = self::$_connection->prepare($sql);
+        if (!$stmt) {
+            return [];
         }
-
-        return $users;
+        $stmt->bind_param('s', $like);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $rows = $res->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $rows ?: [];
+    } else {
+        $sql = 'SELECT * FROM users';
+        $stmt = self::$_connection->prepare($sql);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $rows = $res->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $rows ?: [];
     }
+}
 }
